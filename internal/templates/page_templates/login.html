@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Login - Go Auth Service</title>
+    <link rel="stylesheet" href="/static/css/styles.css" />
+  </head>
+  <body>
+    
+    <div class="signin">
+      <form id="login-form" autocomplete="off">
+        <div class="group head">
+          <h2>Welcome Back,</h2>
+          <p>Sign In To Continue</p>
+        </div>
+
+        <div class="group">
+          <label for="username-field">Email or Username</label><br />
+          <input type="text" name="email" id="username-field" required />
+        </div>
+
+        <div class="group">
+          <label for="password-field">Password</label><br />
+          <input type="password" name="password" id="password-field" required />
+          <span
+            toggle="#password-field"
+            class="fa fa-fw fa-eye field-icon toggle-password"
+          ></span>
+        </div>
+
+        <div class="group forgot-pass-link">
+          <a href="#">Forget Password?</a>
+        </div>
+
+        <div class="group">
+          <button type="submit"><span>Login</span></button>
+        </div>
+
+        <div class="group sign-up-link">
+          <p>New User? <a href="#">Signup</a></p>
+        </div>
+      </form>
+    </div>
+
+    <script>
+      // Password toggle
+      document.querySelector(".toggle-password").addEventListener("click", function () {
+        this.classList.toggle("fa-eye");
+        this.classList.toggle("fa-eye-slash");
+        const input = document.querySelector(this.getAttribute("toggle"));
+        if (input.type === "password") {
+          input.type = "text";
+        } else {
+          input.type = "password";
+        }
+      });
+
+      // JSON POST for login
+      document.getElementById("login-form").addEventListener("submit", async function (e) {
+        e.preventDefault(); // prevent normal form submission
+
+        const email = document.getElementById("username-field").value;
+        const password = document.getElementById("password-field").value;
+
+        try {
+          const response = await fetch("/auth/login", {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+            },
+            body: JSON.stringify({
+              email: email,
+              password: password,
+            }),
+          });
+
+          const result = await response.json();
+          if (response.ok) {
+            alert("Login successful: " + result.message);
+            console.log(response)
+            // Redirect or further logic here
+          } else {
+            alert("Login failed: " + result.error);
+          }
+        } catch (error) {
+          console.error("Error:", error);
+          alert("Something went wrong!");
+        }
+      });
+    </script>
+  </body>
+</html>
+
+<!-- <div class="group social-login">
+            <button type="button" onclick="window.location.href='/auth/login/google'">
+                <img src="/static/img/google-logo.png" alt="Google" style="height: 16px; vertical-align: middle;" />
+                <span>Login with Google</span>
+            </button>
+            <br /><br />
+            <button type="button" onclick="window.location.href='/auth/login/github'">
+                <img src="/static/img/github-logo.png" alt="GitHub" style="height: 16px; vertical-align: middle;" />
+                <span>Login with GitHub</span>
+            </button>
+        </div> -->

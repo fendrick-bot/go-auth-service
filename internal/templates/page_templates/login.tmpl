@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>{{ .Title }}</title>
+    <link rel="stylesheet" href="/static/css/styles.css" />
+  </head>
+  <body>
+    <div class="signin">
+      {{ if .Flash }}
+        <p style="color: red;">{{ .Flash }}</p>
+      {{ end }}
+
+      <form id="login-form" autocomplete="off">
+        <div class="group head">
+          <h2>Welcome Back,</h2>
+          <p>Sign In To Continue</p>
+        </div>
+
+        <div class="group">
+          <label for="username-field">Email or Username</label><br />
+          <input type="text" name="email" id="username-field" required />
+        </div>
+
+        <div class="group">
+          <label for="password-field">Password</label><br />
+          <input type="password" name="password" id="password-field" required />
+        </div>
+
+        <div class="group forgot-pass-link">
+          <a href="#">Forget Password?</a>
+        </div>
+
+        <div class="group">
+          <button type="submit"><span>Login</span></button>
+        </div>
+        
+
+        <div class="group sign-up-link">
+          <p>New User? <a href="#">Signup</a></p>
+        </div>
+      </form>
+    </div>
+    <script>
+
+      // JSON POST for login
+        document.getElementById("login-form").addEventListener("submit", async function (e) {
+    e.preventDefault(); // prevent regular form submit
+
+    const email = document.getElementById("username-field").value;
+    const password = document.getElementById("password-field").value;
+
+    try {
+      const response = await fetch("/auth/login", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          email: email,
+          password: password,
+        }),
+      });
+
+      if (!response.ok) {
+        // Handle errors (wrong password, user not found, etc.)
+        const errorData = await response.json();
+        console.error("Login failed:", errorData);
+        alert("Login failed: " + (errorData.error || "Unknown error"));
+        return;
+      }
+
+      const data = await response.json();
+      console.log("Login successful:", data);
+
+      // Store tokens (this is critical — you must understand the tradeoffs!)
+      localStorage.setItem("access_token", data.access_token);
+      localStorage.setItem("refresh_token", data.refresh_token);
+
+      // Redirect to your app dashboard or homepage
+      window.location.href = "/dashboard";
+
+    } catch (error) {
+      console.error("Network error:", error);
+      alert("Network error, please try again later.");
+    }
+  });
+    </script>
+  </body>
+</html>
